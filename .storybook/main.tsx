@@ -44,6 +44,12 @@ const config: StorybookConfig = {
 
   docs: {},
 
+  // COURSE: the component manifest (manifests/components.json) is what the MCP server hands an
+  // AI: every component with its description, props and story source. Off by default in Storybook 10.
+  features: {
+    componentsManifest: true,
+  },
+
   viteFinal: async (config) => {
     if (config.resolve) {
       config.resolve.alias = {

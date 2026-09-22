@@ -1,12 +1,14 @@
 # Course notes — system 04 · Figma SDS, customized
 
-> **This file is ours. The components, tokens and stories are Figma's.**
+> **This file is ours. The components and tokens are Figma's; the stories were rewritten for the course.**
 > SDS is [github.com/figma/sds](https://github.com/figma/sds), MIT, by Figma.
 > Cloned 2026-09-17 at commit `6afa4b4` (their push of 2026-09-15).
-> Their components, tokens and stories are unchanged. One deliberate exception:
+> Their components and tokens are unchanged. Two deliberate exceptions:
 > Storybook was upgraded from 8.6 to 10 for the MCP server, which touched
-> `package.json` and three files in `.storybook/` (see `docs/decisions.md`).
-> Everything else the course added is a new file, listed below.
+> `package.json` and three files in `.storybook/`; and on 2026-09-22 their
+> story files in `src/stories/` were replaced by ours, one file per component
+> (see `docs/decisions.md` and `DEMO-NOTES.md`). Everything else the course
+> added is a new file, listed below.
 
 This is design system **04** in a course that compares how design systems are
 built. The others: `01-base-ui`, `02-shadcn`, `03-altitude`, and Carbon, which
@@ -31,8 +33,10 @@ the code, so a frame that says `Button · variant=neutral, size=small` means
 | `.claude/launch.json` | Storybook on port **6004** (upstream's script uses 6006) |
 | `.claude/skills/ds-inspection/` | The health check ([Brad Frost](https://github.com/bradfrost/skills), MIT), bundled |
 | `.claude/skills/figma-mirror/` | How the Figma library is built and updated from this code |
-| `src/stories/_course/` | Storybook pages: *Getting started*, *Foundations* (Colour, Typography, Size and effects), the hidden *Mirror* harness, and a **Code** page under every component group (`docs/`: all stories, then the component's `.tsx` and `.css`) |
-| `scripts/course/docs-pages.mjs` | Writes those Code pages from `src/stories` and `src/ui`. Run it again after an upstream update |
+| `src/stories/primitives`, `layout`, `compositions` | **Rewritten** (2026-09-22): one file per component, a description, a Playground, one story per variant and state, everything side by side. Figma's originals are in git history |
+| `src/stories/_course/` | Storybook pages: *Getting started*, *Foundations* (Colour, Typography, Size and effects), the hidden *Mirror* harness, and a **Docs** page for every component (`docs/`: description, all stories, then the component's `.tsx` and `.css`) |
+| `scripts/course/docs-pages.mjs` | Writes those Docs pages from `src/stories` and `src/ui`. Run it again after a story file changes or an upstream update |
+| `DEMO-NOTES.md` | What the story rewrite changed, what is still missing, what surprised us |
 | `scripts/figma-mirror/` | The pipeline: tokens → Figma, icons → Figma, the probe (browser), the builder (Figma), the upstream check |
 | `figma/` | `contracts.json` (what each Figma component is), `token-map.json`, `icon-paths.json`, `manifest.json`, **`GAPS.md`** |
 | `docs/decisions.md` | Decisions and why |
@@ -49,7 +53,7 @@ is no theme switch, because the code has none.
 
 ## "If Figma updates SDS, can I still use this?"
 
-Yes. Almost everything added is a new file, so their updates merge cleanly. The one exception is the Storybook 10 upgrade: `package.json` and `.storybook/` can conflict, and there you keep our Storybook lines.
+Yes. Almost everything added is a new file, so their updates merge cleanly. Two exceptions: the Storybook 10 upgrade (`package.json` and `.storybook/` can conflict; keep our Storybook lines) and the stories (`src/stories/` can conflict; keep ours, then look at what their story changed and add it to ours by hand).
 
 ```bash
 git fetch upstream
@@ -67,9 +71,9 @@ person.
 
 Think of it as three layers:
 
-1. **Theirs** — `src/ui`, `src/theme.css`, their stories and scripts. Never edited here. Updates arrive by `git merge`.
+1. **Theirs** — `src/ui`, `src/theme.css`, their scripts. Never edited here. Updates arrive by `git merge`.
 2. **Generated from theirs** — the Figma library. Follows layer 1 through the mirror.
-3. **Ours** — the files in the table above. Survive every update.
+3. **Ours** — the files in the table above, and since 2026-09-22 the stories in `src/stories/`. Survive every update.
 
 The moment one of *their* files is edited (a rebrand in `theme.css`, a fixed
 component), this becomes a fork, and the next merge can conflict in exactly

@@ -1,16 +1,18 @@
 /**
  * COURSE FILE — not part of figma/sds. See COURSE-NOTES.md.
  *
- * One Docs page per component group in Storybook: every story, then the
- * component's code (.tsx) and its CSS, read straight from src/ui. Nothing is
- * copied, so the pages follow the code after `git merge upstream/main`.
+ * One Docs page per component in Storybook: the description, every story,
+ * then the component's code (.tsx) and its CSS, read straight from src/ui.
+ * Nothing is copied, so the pages follow the code after `git merge upstream/main`.
  *
  *   node scripts/course/docs-pages.mjs      writes src/stories/_course/docs/*.mdx
  *
- * Upstream's own story files are not touched: an MDX page attaches itself to
- * their stories with <Meta of={…} />.
+ * Each story file is one component (one `title`). The description comes from
+ * the JSDoc above `meta` in that file: Storybook turns it into
+ * `parameters.docs.description.component`, which <Description of={…} /> renders,
+ * and into the `description` of the component manifest an AI reads.
  */
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,65 +20,74 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const OUT = join(ROOT, 'src/stories/_course/docs');
 const STORIES = join(ROOT, 'src/stories');
 
-// story file → the source folders it shows
+// story file (without .stories.tsx) → what to show as source: a folder under src/ui, or files
 const SOURCE = {
-  'compositions/Cards': ['compositions/Cards'],
-  'compositions/Forms': ['compositions/Forms'],
-  'layout/Flex': ['layout/Flex'],
-  'layout/Grid': ['layout/Grid'],
-  'layout/Section': ['layout/Section'],
-  'primitives/Tab': ['primitives/Tab'],
-  'primitives/IconButton': ['primitives/IconButton'],
+  'primitives/ButtonDanger': 'primitives/Button',
+  'primitives/ButtonGroup': 'primitives/Button',
+  'primitives/DestructiveIconButton': 'primitives/IconButton',
+  'primitives/AvatarButton': 'primitives/Avatar',
+  'primitives/AvatarBlock': 'primitives/Avatar',
+  'primitives/AvatarGroup': 'primitives/Avatar',
+  'primitives/TagButton': 'primitives/Tag',
+  'primitives/TagToggle': 'primitives/Tag',
+  'primitives/Fieldset': 'primitives/Fieldset',
+  'compositions/Card': 'compositions/Cards',
+  'compositions/PricingCard': 'compositions/Cards',
+  'compositions/ProductInfoCard': 'compositions/Cards',
+  'compositions/ReviewCard': 'compositions/Cards',
+  'compositions/StatsCard': 'compositions/Cards',
+  'compositions/TestimonialCard': 'compositions/Cards',
+  'compositions/Hero': ['compositions/Sections/Heroes.tsx'],
+  'compositions/Panel': ['compositions/Sections/Panels.tsx'],
 };
-const sourceFor = (key) => SOURCE[key] ?? [key];
 
-// read every upstream story file: its title, its exports and their display names
+const rel = (p) => relative(OUT, p).replaceAll('\\', '/');
+const lang = (f) => (f.endsWith('.css') ? 'css' : 'tsx');
+
+// which source files a story file shows
+function sourceFiles(key) {
+  const mapped = SOURCE[key];
+  if (Array.isArray(mapped)) return mapped.map((f) => join(ROOT, 'src/ui', f));
+  const dir = join(ROOT, 'src/ui', mapped ?? key);
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) return [];
+  return readdirSync(dir)
+    .filter((x) => /\.(tsx|css)$/.test(x))
+    .sort((a, b) => lang(b).localeCompare(lang(a)))
+    .map((x) => join(dir, x));
+}
+
+// every story file: its title and the exported stories in file order
 const files = [];
-for (const dir of ['primitives', 'compositions', 'layout']) {
+for (const dir of ['primitives', 'layout', 'compositions']) {
   for (const f of readdirSync(join(STORIES, dir)).filter((x) => x.endsWith('.stories.tsx')).sort()) {
     const src = readFileSync(join(STORIES, dir, f), 'utf8');
     const title = src.match(/title:\s*"([^"]+)"/)?.[1];
     if (!title) continue;
-    const stories = [...src.matchAll(/export const (\w+)[^=]*=\s*\{[\s\S]*?name:\s*"([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2] }));
+    const stories = [...src.matchAll(/^export const (\w+)\s*[:=]/gm)].map((m) => m[1]);
     files.push({ key: `${dir}/${f.replace('.stories.tsx', '')}`, file: join(STORIES, dir, f), title, stories });
   }
 }
 
-const byTitle = new Map();
-for (const f of files) byTitle.set(f.title, [...(byTitle.get(f.title) ?? []), f]);
-
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-const rel = (p) => relative(OUT, p).replaceAll('\\', '/');
-const lang = (f) => (f.endsWith('.css') ? 'css' : 'tsx');
-const heading = (key) => key.split('/').pop().replace(/([a-z])([A-Z])/g, '$1 $2');
+
+// export name → the name Storybook shows (AllVariants → All Variants)
+const storyName = (id) => id.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
 
 let pages = 0;
-for (const [title, group] of byTitle) {
-  const imports = ['import { Meta, Canvas, Source } from "@storybook/addon-docs/blocks";'];
+for (const f of files) {
+  const imports = ['import { Meta, Canvas, Description, Source } from "@storybook/addon-docs/blocks";', `import * as S from "${rel(f.file)}";`];
   const body = [];
-  group.forEach((f, i) => imports.push(`import * as S${i} from "${rel(f.file)}";`));
-  let n = 0;
-  body.push(`<Meta of={S0} name="Code" />`, '', `# ${title.split('/').pop()}`, '');
-  body.push(
-    `Every story, then the code behind it: the component (\`.tsx\`) and its styles (\`.css\`), exactly as they are in the repository. The Figma library mirrors these components; its properties are the props you see here.`,
-    '',
-  );
-  group.forEach((f, i) => {
-    if (group.length > 1) body.push(`## ${heading(f.key)}`, '');
-    for (const s of f.stories) body.push(`### ${s.name}`, '', `<Canvas of={S${i}.${s.id}} />`, '');
-    for (const folder of sourceFor(f.key)) {
-      const dir = join(ROOT, 'src/ui', folder);
-      let entries = [];
-      try { entries = readdirSync(dir).filter((x) => /\.(tsx|css)$/.test(x)).sort((a, b) => lang(b).localeCompare(lang(a))); } catch { continue; }
-      for (const e of entries) {
-        const v = `code${n++}`;
-        imports.push(`import ${v} from "${rel(join(dir, e))}?raw";`);
-        body.push(`${group.length > 1 ? '###' : '##'} ${lang(e) === 'css' ? 'CSS' : 'Code'} · \`src/ui/${folder}/${e}\``, '', `<Source code={${v}} language="${lang(e)}" dark />`, '');
-      }
-    }
+  body.push(`<Meta of={S} name="Docs" />`, '', `# ${f.title.split('/').pop()}`, '', `<Description of={S} />`, '');
+  body.push(`## Stories`, '', `Every story, then the code behind it. The Figma library mirrors this component; its properties are the props you see here.`, '');
+  for (const s of f.stories) body.push(`### ${storyName(s)}`, '', `<Canvas of={S.${s}} />`, '');
+  const sources = sourceFiles(f.key);
+  if (sources.length) body.push(`## Code`, '');
+  sources.forEach((p, i) => {
+    imports.push(`import code${i} from "${rel(p)}?raw";`);
+    body.push(`### \`${relative(join(ROOT, 'src/ui'), p).replaceAll('\\', '/')}\``, '', `<Source code={code${i}} language="${lang(p)}" dark />`, '');
   });
-  const name = title.replace(/^SDS /, '').replace(/[^\w]+/g, '-');
+  const name = f.title.replace(/^SDS /, '').replace(/[^\w]+/g, '-');
   writeFileSync(join(OUT, `${name}.mdx`), `{/* COURSE FILE — generated by scripts/course/docs-pages.mjs. Do not edit by hand. */}\n${imports.join('\n')}\n\n${body.join('\n')}\n`);
   pages++;
 }

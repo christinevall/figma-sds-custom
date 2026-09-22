@@ -1,6 +1,6 @@
 # Figma Simple Design System, customized
 
-[Figma's Simple Design System](https://github.com/figma/sds) (SDS), customized for a course on design systems with AI. The components, tokens and stories are Figma's (MIT, © Figma). On top: Storybook 10 with its MCP server, a *Code* page for every component, pages for beginners, and a Figma library generated from this code. Everything changed or added is listed in [`COURSE-NOTES.md`](COURSE-NOTES.md).
+[Figma's Simple Design System](https://github.com/figma/sds) (SDS), customized for a course on design systems with AI. The components and tokens are Figma's (MIT, © Figma). On top: a full set of stories with a description and a *Docs* page for every component, Storybook 10 with its MCP server and component manifest so an AI agent can read the system, pages for beginners, and a Figma library generated from this code. Everything changed or added is listed in [`COURSE-NOTES.md`](COURSE-NOTES.md).
 
 | | |
 | --- | --- |
@@ -93,8 +93,8 @@ npm run storybook          # http://localhost:6004 · MCP: http://localhost:6004
 | `src/ui/compositions/` | Patterns built from components: cards, forms, header, footer |
 | `src/ui/layout/` | Flex, Grid, Section. In Figma this is auto layout |
 | `src/ui/icons/` | 287 icons, each a React component |
-| `src/stories/` | Figma's stories |
-| `src/stories/_course/` | Added: Getting started, Foundations, Icons, the *Code* pages |
+| `src/stories/` | The stories: one file per component, rewritten for the course (Figma's originals are in git history) |
+| `src/stories/_course/` | Added: Getting started, Foundations, Icons, the generated *Docs* pages |
 | `src/figma/` | Figma's Code Connect files (they point at Figma's own file) |
 | `scripts/tokens`, `scripts/icons` | Figma's scripts: Figma → code |
 | `scripts/figma-mirror/` | Added: code → Figma (tokens, icons, probe, builder, upstream check) |

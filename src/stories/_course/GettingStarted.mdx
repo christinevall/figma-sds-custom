@@ -2,34 +2,71 @@
 import { Meta, Markdown } from "@storybook/addon-docs/blocks";
 import readme from "../../../README.md?raw";
 
+<Meta title="Getting started" />
+
+# Figma SDS, customized
+
+This is a design system: a set of building blocks (Button, Input, Card …) that look and behave the same everywhere, in Figma and in code. It is [Figma's Simple Design System](https://github.com/figma/sds), taken as it is and customized for a course: every component got a full set of stories, a description, and a Docs page with its code. Storybook, the page you are looking at, is where you see the components running. An AI agent can read the same information and build screens from it.
+
+**Links:** [Code on GitHub](https://github.com/christinevall/figma-sds-custom) · [What was customized](https://github.com/christinevall/figma-sds-custom/blob/main/COURSE-NOTES.md) · [Where Figma differs from the code](https://github.com/christinevall/figma-sds-custom/blob/main/figma/GAPS.md) · [What a demo session changed](https://github.com/christinevall/figma-sds-custom/blob/main/DEMO-NOTES.md)
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22 or newer. Check with `node -v` in Terminal.
+
+```bash
+git clone https://github.com/christinevall/figma-sds-custom.git
+cd figma-sds-custom
+npm ci
+npm run storybook
+```
+
+Then open [http://localhost:6004](http://localhost:6004). `Ctrl + C` in Terminal stops it. SDS follows your computer's light or dark setting; there is no theme switch because the code has none.
+
+## Read it in this order
+
+<Markdown>{ORDER}</Markdown>
+
+## How to read a story
+
+Pick a component in the sidebar, for example **Components → Buttons → Button**. Under it you find the same set of pages every time:
+
+- **Docs** comes first. It has the description (what the component is for, when to use it, when to use something else), every story on one page, and at the bottom the component's code (`.tsx`) and its styles (`.css`), exactly as they are in the repository.
+- **Playground** shows the component with its defaults. The *Controls* panel at the bottom lists every prop; change a value and the component updates. This is the fastest way to learn what a prop does.
+- **One story per variant** (`Primary`, `Neutral`, `Subtle` …), then **Sizes**, then the **states** the component has (`Disabled`, `Error`, `Selected` …), then **All variants** side by side.
+
+A story is one example of one component with one set of props. Its name tells you what it shows, the *Code* button under a story (in Docs, top right of each example) shows the exact code that produced it, and the *Accessibility* panel next to *Controls* checks it.
+
+The props you see in the Controls panel are the only knobs the component has. What is not there, the component cannot do, and neither should a design.
+
+## How to ask an agent to build a screen
+
+The agent needs two things: the components, and permission to use nothing else.
+
+**Give it the components.** Storybook runs an [MCP](https://modelcontextprotocol.io) server at `http://localhost:6004/mcp` while `npm run storybook` is running. The repository already points Claude Code (`.mcp.json`) and Cursor (`.cursor/mcp.json`) at it. Through it the agent can list every component, read its description, props and story code, and open a story to look at it. Without MCP, point the agent at the story files in `src/stories` and the components in `src/ui`; the Docs pages contain the same text.
+
+**Then ask like this**, with real content and a clear limit:
+
+> Build a settings page for *Lumen Studio*, a fictional photo-editing app. It needs a header with navigation, a form with the account name, the e-mail (alex.rivera@example.com), a notification switch and a Save button, and a danger zone with a "Delete account" button. Use only components from this design system, with the props their stories show. Do not write new CSS and do not invent components. If something is missing, say so instead of improvising.
+
+**Then check.** Open the result next to the stories: is every piece a real component, are the props ones that exist, does a destructive action use *Button Danger*, does the page work at phone width? Where the agent had to improvise, the design system has a gap. That gap is the interesting part.
+
+## In plain words
+
+<Markdown>{section}</Markdown>
+
 export const REPO = "https://github.com/christinevall/figma-sds-custom/blob/main/";
 export const section = readme
-  .slice(readme.indexOf("## In plain words"), readme.indexOf("## Run it on your computer"))
+  .slice(readme.indexOf("## In plain words") + "## In plain words".length, readme.indexOf("## Run it on your computer"))
   .replace(/\]\((?!https?:)([^)]+)\)/g, (m, path) => `](${REPO}${path})`);
 
 export const ORDER = `
 | Sidebar | What you find | Folder in the code |
 | --- | --- | --- |
 | **Foundations** | Colour, typography, size and effects, icons. The decisions everything else uses | \`src/theme.css\`, \`src/ui/icons\` |
-| **Components** | The building blocks: Button, Input, Menu, Dialog … Each group starts with a *Code* page | \`src/ui/primitives\` (Figma calls them *primitives*) |
+| **Components** | The building blocks: Button, Input, Menu, Dialog … One entry per component, each with a *Docs* page, a *Playground* and one story per variant and state | \`src/ui/primitives\` (Figma calls them *primitives*) |
 | **Layout** | Flex, Grid, Section: how pieces are arranged on a page. In Figma this is auto layout, so they have no Figma component | \`src/ui/layout\` |
-| **Patterns** | Cards and forms built from components | \`src/ui/compositions\` (Figma calls them *compositions*) |
+| **Patterns** | Cards, forms, header, footer, hero and panel, built from components | \`src/ui/compositions\` (Figma calls them *compositions*) |
 | **Utilities** | Code helpers with nothing to see, e.g. \`useMediaQuery\` | \`src/ui/hooks\` |
 | **About SDS** | Figma's own welcome page | \`src/stories/_welcome\` |
 `;
-
-<Meta title="Getting started" />
-
-# Figma SDS, customized
-
-[Figma's Simple Design System](https://github.com/figma/sds) (SDS), customized for the course. Figma's components, tokens and stories are unchanged. Added on top: these pages, a *Code* page for every component, Storybook 10 with its MCP server, and a Figma library generated from this code.
-
-**Links:** [Code on GitHub](https://github.com/christinevall/figma-sds-custom) · [What was customized](https://github.com/christinevall/figma-sds-custom/blob/main/COURSE-NOTES.md) · [Where Figma differs from the code](https://github.com/christinevall/figma-sds-custom/blob/main/figma/GAPS.md)
-
-## Read it in this order
-
-<Markdown>{ORDER}</Markdown>
-
-SDS follows your computer's light or dark setting. There is no switch in the toolbar because the code has none.
-
-<Markdown>{section}</Markdown>

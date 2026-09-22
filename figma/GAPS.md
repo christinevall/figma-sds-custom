@@ -131,7 +131,7 @@ Not ours to fix here. Each is worth an issue on `figma/sds`.
 
 ## Status, open points and uncertainties
 
-Last updated 2026-09-18. The tables above say where Figma *cannot* match the
+Last updated 2026-09-22. The tables above say where Figma *cannot* match the
 code. This section says how sure we are about the rest. **It is always kept:**
 every mirror session ends by updating it (see "The rule" at the bottom).
 
@@ -187,6 +187,8 @@ in the pipeline now, but see the first row of the next table.
 | Images | Placeholder fills everywhere. The plugin cannot load a local file |
 
 ### Things to know when working on it
+
+- **The stories were rewritten on 2026-09-22** (`src/stories/`, one file per component; see `docs/decisions.md`). The mirror does not read them: it renders every variant through the hidden *Mirror* story with explicit props, so nothing in Figma changed and nothing needs rebuilding. Story ids did change (`components-buttons-button--playground` instead of `sds-primitives-buttons--story-button`); the example id in the header comment of `probe.browser.js` is stale.
 
 - **Figma must be on screen.** With its window hidden, `loadFontAsync` stalls for 15 to 30 seconds every few calls. Load each font once (the builder and the cover script do).
 - **The Browser pane must be visible** or a probe of a large component takes minutes. Start it in the background and poll.

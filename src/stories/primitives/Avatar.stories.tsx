@@ -1,93 +1,92 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { placeholder } from "images";
 import { Flex } from "layout";
-import { Avatar, AvatarBlock, AvatarButton, AvatarGroup } from "primitives";
-import "react";
-import { ComponentProps } from "react";
+import { Avatar } from "primitives";
 
+/**
+ * An avatar shows who someone is: their photo, or their initials on a brand-coloured shape when
+ * there is no photo. Use it next to a name, in a comment, in a member list. For an avatar people
+ * can press use Avatar Button, for avatar plus name and description use Avatar Block, and for
+ * several people in a row use Avatar Group.
+ */
 const meta: Meta<typeof Avatar> = {
   component: Avatar,
-  title: "SDS Primitives/Avatars",
+  title: "SDS Primitives/Avatars/Avatar",
   parameters: { layout: "centered" },
-};
-export default meta;
-
-export const StoryAvatar: StoryObj<
-  Omit<ComponentProps<typeof Avatar>, "src"> & { "[image]": boolean }
-> = {
-  name: "Avatar",
   args: {
-    "[image]": true,
-  },
-  render: (props) => (
-    <Flex alignPrimary="center" gap="200" alignSecondary="center">
-      <Avatar
-        src={props["[image]"] ? placeholder : undefined}
-        initials="JA"
-        size="small"
-      />
-      <Avatar src={props["[image]"] ? placeholder : undefined} initials="JA" />
-      <Avatar
-        src={props["[image]"] ? placeholder : undefined}
-        initials="JA"
-        square
-        size="large"
-      />
-    </Flex>
-  ),
-};
-
-export const StoryAvatarButton: StoryObj<typeof AvatarButton> = {
-  name: "Avatar Button",
-  args: {},
-  render: () => (
-    <Flex alignPrimary="center" gap="200" alignSecondary="center">
-      <AvatarButton square size="small" src={placeholder} />
-      <AvatarButton square src={placeholder} />
-      <AvatarButton size="large" src={placeholder} />
-    </Flex>
-  ),
-};
-
-export const StoryAvatarBlock: StoryObj<typeof AvatarBlock> = {
-  name: "Avatar Block",
-  args: {},
-  render: () => (
-    <AvatarBlock title="Full Name" description="@fullname420">
-      <AvatarButton square size="large" src={placeholder} />
-    </AvatarBlock>
-  ),
-};
-
-export const StoryAvatarGroup: StoryObj<typeof AvatarGroup> = {
-  name: "Avatar Group",
-  args: {
-    spacing: "200",
-    max: 3,
+    src: placeholder,
+    initials: "AR",
+    alt: "Alex Rivera",
+    size: "medium",
+    square: false,
   },
   argTypes: {
-    spacing: {
-      options: [
-        "100",
-        "200",
-        "300",
-        "negative-100",
-        "negative-200",
-        "negative-300",
-      ],
-      control: {
-        type: "select",
-      },
-    },
+    src: { control: "text" },
+    initials: { control: "text" },
+    alt: { control: "text" },
+    size: { control: "select", options: ["small", "medium", "large"] },
+    square: { control: "boolean" },
   },
+};
+export default meta;
+type Story = StoryObj<typeof Avatar>;
+
+/** Every prop as a control. Start here to try combinations. */
+export const Playground: Story = {};
+
+/** With `src` the photo fills the shape. `alt` is the person's name. */
+export const WithImage: Story = {
+  args: { src: placeholder, alt: "Alex Rivera" },
+};
+
+/** Without `src`, `initials` show on a brand-coloured background. Two letters fit best. */
+export const WithInitials: Story = {
+  args: { src: null, initials: "AR", alt: "Alex Rivera" },
+};
+
+/** Three sizes. `medium` is the default; `small` fits lists and comments, `large` a profile header. */
+export const Sizes: Story = {
   render: (args) => (
-    <AvatarGroup {...args}>
-      <Avatar initials="JA" />
-      <Avatar src={placeholder} />
-      <Avatar initials="LO" />
-      <Avatar src={placeholder} />
-      <Avatar initials="WM" />
-      <Avatar src={placeholder} />
-    </AvatarGroup>
+    <Flex gap="300" alignSecondary="center">
+      <Avatar {...args} size="small" />
+      <Avatar {...args} size="medium" />
+      <Avatar {...args} size="large" />
+    </Flex>
+  ),
+};
+
+/** `square` gives rounded corners instead of a circle, for teams and workspaces rather than people. */
+export const Square: Story = {
+  args: { square: true },
+};
+
+/** Image and initials, circle and square, in every size. */
+export const AllVariants: Story = {
+  render: () => (
+    <Flex direction="column" gap="400">
+      {[
+        { src: placeholder, square: false },
+        { src: null, square: false },
+        { src: placeholder, square: true },
+        { src: null, square: true },
+      ].map(({ src, square }) => (
+        <Flex
+          key={`${src ? "image" : "initials"}-${square ? "square" : "circle"}`}
+          gap="300"
+          alignSecondary="center"
+        >
+          {(["small", "medium", "large"] as const).map((size) => (
+            <Avatar
+              key={size}
+              src={src}
+              initials="AR"
+              alt="Alex Rivera"
+              square={square}
+              size={size}
+            />
+          ))}
+        </Flex>
+      ))}
+    </Flex>
   ),
 };

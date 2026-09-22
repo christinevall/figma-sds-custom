@@ -2,6 +2,23 @@
 
 Decisions that shape this system, with the reason. Newest first. Anything Figma cannot express lives in `figma/GAPS.md`, not here.
 
+## 2026-09-22
+
+**The stories are ours now: one file per component, one story per variant and state.**
+Figma's stories showed one example per component ("Hello world" with two icons for Button; variant and size only in the controls panel). For a demo where designers read the components and an agent builds from them, that is too thin. Every story file under `src/stories/primitives`, `layout` and `compositions` was rewritten: a JSDoc description above `meta`, a *Playground* with every prop as a control and the code defaults as args, one args-only story per variant, then *Sizes*, the states the component has, and *All variants* side by side. Files with several components (Button + ButtonDanger + ButtonGroup, the six cards, the four avatars, the three tags) were split so each component has its own sidebar entry and its own manifest entry. Six components that had no story at all got one: Header, Footer, Hero, Panel, Logo, Icon. Wrong values in Figma's stories (a `padded` card variant, a `secondary` section variant, `color` instead of `scheme` on a Tag) are gone. The alternative, new course files next to Figma's, was rejected: two files with the same title would have given an agent two half entries for one component. Cost: `git merge upstream/main` can now conflict in `src/stories/`; keep ours and port their change by hand. Figma's originals stay in git history. Nothing in `src/ui` changed, and the Figma library is unaffected, because the mirror renders through the hidden *Mirror* story with explicit props, not through these stories.
+
+**Titles: two levels for a single component, three for a family.**
+`Components/Accordion`, but `Components/Buttons/Button` next to `Button Danger`, `Button Group`, `Icon Button`. The families follow Figma's pages (Buttons, Inputs, Avatars, Tags, Cards). The sidebar sort became a function in `.storybook/preview.tsx`, because an `order` array cannot express "Docs first, then Playground" at two different depths. Storybook copies that function's source and evaluates it as plain JavaScript, so it has no TypeScript annotations.
+
+**Descriptions live in the story file, once.**
+The JSDoc above `const meta` is the description. Storybook writes it into `parameters.docs.description.component` (rendered by `<Description of={…} />` on the generated Docs page) and into `description` in the component manifest. The JSDoc above each story becomes that story's description in both places. Two or three sentences, for designers: what it is for, when to use it, when to use something else instead. Nothing is duplicated in MDX.
+
+**Docs page per component, generated, named "Docs".**
+`scripts/course/docs-pages.mjs` now writes one page per story file (which is one component): description, every story, then the component's `.tsx` and `.css` from `src/ui`. It replaces the "Code" page per group. Run it after a story file changes.
+
+**Component manifest on, so the MCP docs tools work.**
+`features.componentsManifest: true` in `.storybook/main.tsx`. Storybook then serves `manifests/components.json` (dev and build) and `@storybook/addon-mcp` enables `docs-list`, `docs-show` and `docs-show-story`. What an agent gets per component: the description, the story descriptions and a code snippet per story (generated from `args`, so args-only stories give clean snippets), the props from react-docgen-typescript, and the text of the attached Docs page. Known limits, recorded in `DEMO-NOTES.md`: docgen merges destructuring defaults from every function in a file, so `Button` reports `variant` default `danger-primary` (ButtonDanger's) while the story args say `primary`; the import line reads `from 'sds'` (the package name) because the `@import` override only works as JSDoc in the component file; and every story file is a manifest entry, so the Foundations pages, Figma's Hello page and the hidden Mirror harness are listed as "components" too. Not changed: `src/ui` stays Figma's.
+
 ## 2026-09-18
 
 **The Figma library is complete: 46 components, 223 variants, Cover, Tokens, a documentation frame on every page.**
